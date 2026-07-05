@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Daily Rhythm" />
+<meta name="theme-color" content="#F5F1E8" />
+<title>Daily Rhythm</title>
+<style>
+  :root{
+    --ink:#22303A; --paper:#F5F1E8; --card:#FCFAF4;
+    --sage:#6E8B7B; --sageDeep:#4E6B5C; --clay:#C9BBA0; --dim:#8A8474;
+    --line:#F0EADB;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--paper);}
+  body{
+    font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+    color:var(--ink);
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:22px 18px 44px;}
+
+  .kicker{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--sage);margin-bottom:6px;}
+  .headTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  h1{margin:0;font-size:30px;line-height:1.05;font-weight:600;letter-spacing:-.01em;}
+  .reset{flex-shrink:0;margin-top:4px;background:transparent;color:var(--sageDeep);
+    border:1px solid var(--clay);border-radius:999px;padding:8px 14px;font-size:13px;
+    font-family:inherit;cursor:pointer;transition:all .18s ease;}
+  .reset:hover{background:#EEE8D8;} .reset:active{transform:scale(.97);}
+
+  .overallWrap{margin-top:18px;}
+  .track{height:8px;background:#E7E0D0;border-radius:999px;overflow:hidden;}
+  .fill{height:100%;background:linear-gradient(90deg,var(--sage),var(--sageDeep));
+    border-radius:999px;transition:width .45s cubic-bezier(.2,.8,.2,1);}
+  .overallLabel{margin-top:8px;font-size:13px;color:var(--dim);
+    font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;}
+  .saved{color:var(--clay);}
+
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:16px 0;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{height:0;}
+  .tab{flex-shrink:0;display:flex;align-items:center;gap:8px;background:var(--card);
+    border:1px solid var(--clay);border-radius:12px;padding:9px 13px;font-size:14px;
+    font-family:inherit;color:var(--ink);cursor:pointer;transition:all .18s ease;white-space:nowrap;}
+  .tab:active{transform:scale(.97);}
+  .tab.active{background:var(--ink);border-color:var(--ink);color:var(--paper);}
+  .count{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;
+    color:var(--dim);background:#EDE7D8;border-radius:999px;padding:2px 7px;min-width:30px;text-align:center;}
+  .tab.active .count{background:#33424C;color:var(--paper);}
+  .count.done{background:var(--sage);color:#fff;}
+
+  .panel{background:var(--card);border:1px solid var(--clay);border-radius:18px;padding:20px 18px 8px;}
+  .panelHead{display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:1px solid #ECE5D5;padding-bottom:12px;margin-bottom:6px;}
+  .panelTime{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--sageDeep);}
+  .panelBlurb{font-size:15px;font-style:italic;color:var(--dim);}
+
+  .destRow{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 4px;}
+  .dest{background:#EFE9DA;border:1px solid var(--clay);border-radius:999px;padding:6px 13px;
+    font-size:13.5px;font-family:inherit;color:var(--sageDeep);cursor:pointer;transition:all .16s ease;}
+  .dest:active{transform:scale(.96);}
+  .dest.active{background:var(--sage);border-color:var(--sage);color:#fff;}
+
+  ul{list-style:none;margin:0;padding:0;}
+  li{opacity:0;transform:translateY(4px);animation:in .34s ease forwards;}
+  @keyframes in{to{opacity:1;transform:none;}}
+  .item{width:100%;display:flex;align-items:center;gap:14px;background:transparent;border:none;
+    border-bottom:1px solid var(--line);padding:14px 4px;text-align:left;cursor:pointer;font-family:inherit;}
+  .item:active{opacity:.75;}
+  .box{flex-shrink:0;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--sage);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;transition:all .2s ease;}
+  .item[aria-pressed="true"] .box{background:var(--sage);border-color:var(--sage);}
+  .txt{font-size:17px;line-height:1.3;position:relative;transition:color .25s ease;}
+  .txt::after{content:"";position:absolute;left:0;right:0;top:52%;height:2px;background:#B4AC98;
+    transform:scaleX(0);transform-origin:left center;transition:transform .28s cubic-bezier(.2,.8,.2,1);}
+  .item[aria-pressed="true"] .txt::after{transform:scaleX(1);}
+  .item[aria-pressed="true"] .txt{color:#B4AC98;}
+
+  footer{margin-top:18px;text-align:center;font-size:12.5px;color:var(--dim);font-style:italic;}
+
+  :focus-visible{outline:2px solid var(--sageDeep);outline-offset:2px;border-radius:6px;}
+  @media (prefers-reduced-motion:reduce){
+    *,.txt::after,li{transition:none!important;animation:none!important;opacity:1!important;transform:none!important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="headTop">
+    <div>
+      <div class="kicker">Daily Rhythm</div>
+      <h1>Move through your day</h1>
+    </div>
+    <button class="reset" id="resetBtn">Reset day</button>
+  </div>
+  <div class="overallWrap">
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="overallLabel" id="overallLabel"></div>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="Parts of the day"></nav>
+
+  <main class="panel">
+    <div class="panelHead">
+      <div class="panelTime" id="panelTime"></div>
+      <div class="panelBlurb" id="panelBlurb"></div>
+    </div>
+    <div id="destRow"></div>
+    <ul id="list"></ul>
+  </main>
+
+  <footer>Tap to strike through. Checks stay until you press Reset day.</footer>
+</div>
+
+<script>
+const TABS = [
+  {id:"morning",label:"Morning",time:"Before you leave",blurb:"Morning to-dos",items:["Breakfast","Pack lunch","Dishwasher / kitchen","Medication / vitamins","Pack work / gym bag","Skincare / face","Hair","Makeup","Get dressed","Pack clothes (if changing later)","Stretch / physio","Charge watch (if needed)"]},
+  {id:"breakfast",label:"Breakfast",time:"~7 am",blurb:"Protein first",items:["2 boiled eggs","½ toast + nut/seed butter","Fruit","Flat white","Creatine + collagen"]},
+  {id:"packlunch",label:"Pack lunch",time:"With breakfast",blurb:"One protein anchor + a base",items:["Pick a protein anchor","Veggies / base","Fruit","Crackers if cheese"]},
+  {id:"lunch",label:"Lunch",time:"Midday",blurb:"Check off what you ate (~25–35 g protein)",items:["Ate the protein anchor","Ate the veggies / base","Ate the fruit","Ate the crackers (if cheese)"]},
+  {id:"evening",label:"Evening",time:"Wind down",blurb:"Evening routine",items:["Shower, comfy clothes","Empty bag / put away stuff","Dishwasher / kitchen","Stretch, physio","Protein shake with creatine"]},
+  {id:"bed",label:"Before bed",time:"Lights out soon",blurb:"Last things",items:["Wash face","Floss","Brush teeth","Pee","Lip balm","Toe separators on","Drink water","PJs"]},
+  {id:"prep",label:"Night-before prep",time:"Sets up tomorrow",blurb:"To help my mornings",items:["Set out gym clothes","Set out work clothes, makeup, outerwear","Pack work / gym bag","Plan / pack lunches","Tidy closet","Charge watch"]},
+  {id:"weekends",label:"Weekends",time:"Weekly",blurb:"Weekend routine",items:["Wash hair","Do nails","Plan outfits","Clean bathrooms"]},
+  {id:"chores",label:"Chores",time:"Weekly",blurb:"Weekday chores",items:["Grocery shop — Mondays","Garbage out — Mondays","Laundry — Tuesdays"]},
+  {id:"fitness",label:"Fitness goals",time:"Daily targets",blurb:"Move & recover",items:["Workout / class done","Close stand ring (12 hrs)","10K steps","Walked to work (both ways)","Hit protein target","Stretch / physio for foot","Broke up sitting (hourly stand)"]},
+];
+const PACK = {id:"pack",label:"Pack for…",time:"Grab & go",destinations:[
+  {id:"work",name:"Work",items:["Tissue","Chapstick","Headphones","Phone","Keys","Lunch","Gym stuff","Outerwear"]},
+  {id:"gymbag",name:"Gym bag",items:["Pants","Bra","Shirt","Socks","Runners","Wristbands","Phone","Keys"]},
+  {id:"skate",name:"Skating / running",items:["Tissue","Chapstick","Wallet / ID","Outfit","Phone","Keys"]},
+  {id:"physio",name:"Gym / physio",items:["Phone","Keys","Water bottle"]},
+]};
+
+const KEY="daily-rhythm-v2";
+let state={checked:{},savedAt:null};
+try{const raw=localStorage.getItem(KEY);if(raw)state=JSON.parse(raw);}catch(e){}
+if(!state.checked)state.checked={};
+
+let active="morning";
+let dest="work";
+
+const allTabs=[...TABS,PACK];
+const $=id=>document.getElementById(id);
+
+function save(){
+  state.savedAt=new Date().toISOString();
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+}
+function isChecked(scope,item){return !!state.checked[scope+"::"+item];}
+function toggle(scope,item){
+  const k=scope+"::"+item;
+  if(state.checked[k])delete state.checked[k];else state.checked[k]=true;
+  save();render();
+}
+function countDone(scope,items){return items.filter(it=>isChecked(scope,it)).length;}
+function fmtTime(iso){if(!iso)return null;try{return new Date(iso).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"});}catch(e){return null;}}
+
+function totals(){
+  let total=TABS.reduce((n,t)=>n+t.items.length,0)+PACK.destinations.reduce((n,d)=>n+d.items.length,0);
+  let done=Object.keys(state.checked).length;
+  return {total,done};
+}
+
+function render(){
+  const isPack=active===PACK.id;
+  const tab=TABS.find(t=>t.id===active);
+  const d=PACK.destinations.find(x=>x.id===dest);
+  const scope=isPack?("pack-"+dest):active;
+  const items=isPack?d.items:tab.items;
+
+  // tabs
+  const tabsEl=$("tabs");tabsEl.innerHTML="";
+  allTabs.forEach(t=>{
+    let done,total;
+    if(t.id===PACK.id){done=countDone("pack-"+dest,d.items);total=d.items.length;}
+    else{done=countDone(t.id,t.items);total=t.items.length;}
+    const all=done===total&&total>0;
+    const b=document.createElement("button");
+    b.className="tab"+(t.id===active?" active":"");
+    b.innerHTML='<span>'+t.label+'</span><span class="count'+(all?" done":"")+'">'+(all?"✓":done+"/"+total)+'</span>';
+    b.onclick=()=>{active=t.id;render();};
+    tabsEl.appendChild(b);
+  });
+
+  // head
+  $("panelTime").textContent=isPack?PACK.time:tab.time;
+  $("panelBlurb").textContent=isPack?("Packing for "+d.name.toLowerCase()):tab.blurb;
+
+  // dest chips
+  const dr=$("destRow");dr.innerHTML="";
+  if(isPack){
+    dr.className="destRow";
+    PACK.destinations.forEach(x=>{
+      const c=document.createElement("button");
+      c.className="dest"+(x.id===dest?" active":"");
+      c.textContent=x.name;
+      c.onclick=()=>{dest=x.id;render();};
+      dr.appendChild(c);
+    });
+  }
+
+  // list
+  const ul=$("list");ul.innerHTML="";
+  items.forEach((item,i)=>{
+    const done=isChecked(scope,item);
+    const li=document.createElement("li");
+    li.style.animationDelay=(i*30)+"ms";
+    const btn=document.createElement("button");
+    btn.className="item";
+    btn.setAttribute("aria-pressed",done?"true":"false");
+    btn.innerHTML='<span class="box">'+(done?"✓":"")+'</span><span class="txt">'+item+'</span>';
+    btn.onclick=()=>toggle(scope,item);
+    li.appendChild(btn);
+    ul.appendChild(li);
+  });
+
+  // overall
+  const {total,done}=totals();
+  $("fill").style.width=(total?(done/total*100):0)+"%";
+  const stamp=fmtTime(state.savedAt);
+  $("overallLabel").innerHTML=done+" of "+total+" checked"+(stamp?'<span class="saved"> · saved '+stamp+'</span>':"");
+}
+
+$("resetBtn").onclick=()=>{state.checked={};save();render();};
+render();
+</script>
+</body>
+</html>
